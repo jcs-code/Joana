@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Joana Dutra — Plano Alimentar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum-950:#241432;
+    --plum-800:#432066;
+    --violet-600:#7B2FE0;
+    --violet-500:#8F45EA;
+    --violet-100:#F1E7FC;
+    --rose-600:#E31C5F;
+    --rose-500:#EF3B74;
+    --rose-100:#FDE3EC;
+    --canvas:#FAF7FB;
+    --card:#FFFFFF;
+    --ink:#221530;
+    --muted:#7C6E8C;
+    --line:#E7DEF0;
+    --success:#1F9D6F;
+    --success-bg:#E4F6EE;
+    --warn:#C97A0A;
+    --warn-bg:#FCEFD9;
+    --info:#3A7CC7;
+    --info-bg:#E8F1FB;
+    --grad: linear-gradient(135deg, var(--violet-600) 0%, var(--rose-600) 100%);
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0;
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bebas Neue', 'Manrope', sans-serif;
+    letter-spacing:0.03em;
+    font-weight:400;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  #app{ max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; }
+
+  /* ---------- Header ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:20;
+    background:var(--canvas);
+    padding:18px 20px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-size:11px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--rose-600); margin:0 0 2px;
+  }
+  .topbar h1{
+    font-size:30px; margin:0; color:var(--plum-950); line-height:1;
+  }
+  .topbar .sub{
+    margin:4px 0 0; font-size:12.5px; color:var(--muted); font-weight:600;
+  }
+  .rule{
+    height:3px; border:0; margin:12px 0 0; border-radius:3px;
+    background:var(--grad);
+  }
+
+  main{ flex:1; padding:16px 16px 100px; }
+  .tab{ display:none; animation:fade .25s ease; }
+  .tab.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+  @media (prefers-reduced-motion: reduce){ .tab{ animation:none; } }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px; margin-bottom:14px; box-shadow:0 1px 2px rgba(36,20,50,0.04);
+  }
+  .card h2{ font-size:20px; margin:0 0 10px; color:var(--plum-950); }
+  .card-label{
+    font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted);
+  }
+
+  /* ---------- Weigh-in scoreboard (signature element) ---------- */
+  .scoreboard{
+    background:var(--plum-950);
+    background-image: radial-gradient(120% 140% at 100% 0%, rgba(227,28,95,0.55) 0%, rgba(123,47,224,0.35) 40%, rgba(36,20,50,1) 75%);
+    border-radius:20px;
+    padding:22px 20px 18px;
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .scoreboard::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(115deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 26px);
+    pointer-events:none;
+  }
+  .scoreboard-top{
+    display:flex; justify-content:space-between; align-items:flex-start; position:relative;
+  }
+  .scoreboard-tag{
+    font-size:10.5px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase;
+    color:rgba(255,255,255,0.65);
+  }
+  .scoreboard-weight{
+    font-family:'Bebas Neue', sans-serif; font-size:64px; line-height:0.95; margin:2px 0 0;
+    display:flex; align-items:baseline; gap:6px;
+  }
+  .scoreboard-weight span{ font-size:22px; color:rgba(255,255,255,0.7); }
+  .scoreboard-target{
+    text-align:right;
+  }
+  .scoreboard-target .val{ font-family:'Bebas Neue', sans-serif; font-size:26px; }
+  .scoreboard-target .lbl{ font-size:10px; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:0.1em; }
+
+  .gauge{
+    position:relative; margin-top:16px; height:10px; border-radius:6px;
+    background:rgba(255,255,255,0.15); overflow:hidden;
+  }
+  .gauge-fill{
+    height:100%; border-radius:6px;
+    background:linear-gradient(90deg, var(--rose-500), #FFD166);
+    width:0%;
+    transition:width .5s ease;
+  }
+  .gauge-caption{
+    display:flex; justify-content:space-between; margin-top:8px;
+    font-size:11px; color:rgba(255,255,255,0.75); font-weight:600;
+  }
+
+  /* ---------- Chips ---------- */
+  .chiprow{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+  .chip{
+    background:var(--violet-100); color:var(--plum-800);
+    border-radius:999px; padding:8px 12px; font-size:12px; font-weight:700;
+    display:flex; flex-direction:column; line-height:1.25; min-width:88px;
+  }
+  .chip .chip-val{ font-size:14px; font-family:'JetBrains Mono', monospace; }
+  .chip .chip-lbl{ font-size:9.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--plum-800); opacity:0.7; font-weight:700; }
+  .chip.rose{ background:var(--rose-100); }
+
+  /* ---------- Details / accordion ---------- */
+  details.meal{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    margin-bottom:12px; overflow:hidden;
+  }
+  details.meal[open]{ box-shadow:0 2px 10px rgba(67,32,102,0.08); }
+  details.meal summary{
+    list-style:none; cursor:pointer; padding:14px 16px;
+    display:flex; justify-content:space-between; align-items:center;
+    font-weight:700; color:var(--plum-950);
+  }
+  details.meal summary::-webkit-details-marker{ display:none; }
+  details.meal summary .meal-name{ font-size:15px; }
+  details.meal summary .meal-time{
+    font-size:11px; color:var(--muted); font-weight:600; margin-left:6px;
+  }
+  details.meal summary .meal-kcal{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--rose-600); font-weight:700;
+  }
+  details.meal summary .chevron{ transition:transform .2s ease; margin-left:8px; color:var(--muted); }
+  details.meal[open] summary .chevron{ transform:rotate(180deg); }
+  .meal-body{ padding:0 16px 14px; }
+
+  table.mealtable{ width:100%; border-collapse:collapse; font-size:12.5px; }
+  table.mealtable th{
+    text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--muted); font-weight:700; padding:4px 4px; border-bottom:1px solid var(--line);
+  }
+  table.mealtable td{ padding:7px 4px; border-bottom:1px solid #F2EDF7; }
+  table.mealtable td.num, table.mealtable th.num{ text-align:right; font-family:'JetBrains Mono', monospace; }
+  table.mealtable tr.totalrow td{
+    font-weight:700; border-top:2px solid var(--plum-950); border-bottom:none; padding-top:8px; color:var(--plum-950);
+  }
+
+  .totalcompare{
+    display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:4px;
+  }
+  .totalcompare .box{ background:var(--violet-100); border-radius:12px; padding:10px 12px; }
+  .totalcompare .box.rose{ background:var(--rose-100); }
+  .totalcompare .box .k{ font-size:10px; text-transform:uppercase; letter-spacing:0.06em; font-weight:700; color:var(--plum-800); opacity:0.75; }
+  .totalcompare .box .v{ font-family:'JetBrains Mono', monospace; font-size:14px; font-weight:700; color:var(--plum-950); margin-top:2px; }
+
+  /* ---------- Fruit tab ---------- */
+  .search{
+    width:100%; padding:11px 14px; border-radius:12px; border:1.5px solid var(--line);
+    background:#fff; font-size:14px; font-family:inherit; margin-bottom:12px;
+  }
+  .search:focus-visible{ outline:2px solid var(--violet-600); outline-offset:1px; }
+
+  table.fruittable{ width:100%; border-collapse:collapse; font-size:12px; }
+  table.fruittable th{
+    position:sticky; top:0; background:var(--plum-950); color:#fff;
+    font-size:10px; text-transform:uppercase; letter-spacing:0.05em; text-align:left; padding:8px 6px;
+  }
+  table.fruittable th.num, table.fruittable td.num{ text-align:right; font-family:'JetBrains Mono', monospace; }
+  table.fruittable td{ padding:9px 6px; border-bottom:1px solid var(--line); }
+  table.fruittable tr.ref td{ background:var(--rose-100); font-weight:700; }
+  table.fruittable tr:last-child td{ border-bottom:none; }
+
+  /* ---------- Peso tab ---------- */
+  .weeklist{ display:flex; flex-direction:column; gap:10px; }
+  .weekcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+    display:grid; grid-template-columns:52px 1fr 40px 58px; align-items:center; gap:8px;
+  }
+  .weekcard .wk-meta{ min-width:0; }
+  .weekcard .wk-num{ font-family:'Bebas Neue', sans-serif; font-size:20px; color:var(--plum-950); line-height:1; }
+  .weekcard .wk-date{ font-size:10px; color:var(--muted); font-weight:600; }
+  .weekcard .wk-expected{ font-size:10px; color:var(--muted); margin-top:2px; }
+  .weekcard input[type=number]{
+    width:100%; padding:9px 6px; border-radius:10px; border:1.5px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:13.5px; text-align:center;
+  }
+  .weekcard input[type=number]:focus-visible{ outline:2px solid var(--violet-600); outline-offset:1px; }
+  .weekcard .wk-badge{
+    text-align:center; font-size:10px; font-weight:700;
+    padding:6px 4px; border-radius:8px;
+  }
+  .badge-pending{ background:#F2EDF7; color:var(--muted); }
+  .badge-ok{ background:var(--success-bg); color:var(--success); }
+  .badge-warn{ background:var(--warn-bg); color:var(--warn); }
+  .badge-fast{ background:var(--info-bg); color:var(--info); }
+  .weekcard.is-today{ border-color:var(--rose-500); box-shadow:0 0 0 2px rgba(227,28,95,0.12); }
+
+  .wk-photo-btn{
+    width:40px; height:40px; border-radius:10px; border:1.5px dashed var(--line);
+    background:var(--violet-100); color:var(--plum-800); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0; overflow:hidden; flex-shrink:0;
+  }
+  .wk-photo-btn svg{ width:18px; height:18px; }
+  .wk-photo-btn img{ width:100%; height:100%; object-fit:cover; }
+  .wk-photo-btn.has-photo{ border-style:solid; border-color:var(--rose-500); }
+
+  .saved-flash{
+    display:inline-block; font-size:10px; color:var(--success); font-weight:700; opacity:0; transition:opacity .3s;
+    margin-left:4px;
+  }
+  .saved-flash.show{ opacity:1; }
+
+  .linklike{
+    background:none; border:none; color:var(--rose-600); font-weight:700; font-size:12.5px;
+    padding:6px 0; cursor:pointer; font-family:inherit;
+  }
+
+  /* ---------- Consistência (streak) ---------- */
+  .streakcard{ display:flex; align-items:center; gap:14px; }
+  .streak-badge{
+    flex:0 0 auto; width:60px; height:60px; border-radius:50%;
+    background:var(--grad); display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:#fff;
+  }
+  .streak-badge svg{ width:16px; height:16px; margin-bottom:1px; }
+  .streak-badge .num{ font-family:'Bebas Neue', sans-serif; font-size:20px; line-height:1; }
+  .streak-info{ flex:1; min-width:0; }
+  .streak-info .headline{ font-size:14px; font-weight:800; color:var(--plum-950); }
+  .streak-info .sub{ font-size:11.5px; color:var(--muted); font-weight:600; margin-top:1px; }
+  .dotgrid{ display:flex; gap:3px; margin-top:12px; overflow-x:auto; padding-bottom:2px; }
+  .dot{ width:8px; height:8px; border-radius:2.5px; flex:0 0 auto; background:#EDE6F5; }
+  .dot.filled{ background:var(--rose-600); }
+  .dot.missed{ background:#fff; border:1.4px solid var(--warn); }
+  .dot.future{ background:#EDE6F5; opacity:.5; }
+
+  /* ---------- Fotos tab ---------- */
+  .compare-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .compare-cell{ text-align:center; }
+  .compare-frame{
+    width:100%; aspect-ratio:3/4; border-radius:14px; overflow:hidden;
+    background:var(--violet-100); display:flex; align-items:center; justify-content:center;
+    border:1.5px solid var(--line);
+  }
+  .compare-frame img{ width:100%; height:100%; object-fit:cover; }
+  .compare-frame .empty{ font-size:11px; color:var(--muted); padding:10px; text-align:center; font-weight:600; }
+  .compare-label{ font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:var(--rose-600); margin-top:6px; }
+  .compare-sub{ font-size:10.5px; color:var(--muted); font-weight:600; }
+
+  .addphoto-btn{
+    width:100%; padding:12px; border-radius:14px; border:none; background:var(--grad); color:#fff;
+    font-weight:800; font-size:13.5px; cursor:pointer; font-family:inherit; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .addphoto-btn svg{ width:18px; height:18px; }
+
+  .gallerygrid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .gallery-item{ position:relative; border-radius:12px; overflow:hidden; aspect-ratio:3/4; cursor:pointer; border:1px solid var(--line); }
+  .gallery-item img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-item .tag{
+    position:absolute; left:4px; bottom:4px; background:rgba(36,20,50,0.72); color:#fff;
+    font-size:9px; font-weight:700; padding:2px 5px; border-radius:5px;
+  }
+  .gallery-item .cover-star{
+    position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:50%;
+    background:rgba(36,20,50,0.55); display:flex; align-items:center; justify-content:center;
+  }
+  .gallery-item .cover-star svg{ width:11px; height:11px; color:#FFD166; }
+  .empty-state{ text-align:center; padding:30px 16px; color:var(--muted); font-size:13px; font-weight:600; }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox{
+    position:fixed; inset:0; background:rgba(20,10,28,0.92); z-index:50;
+    display:none; align-items:center; justify-content:center; flex-direction:column; padding:24px;
+  }
+  .lightbox.show{ display:flex; }
+  .lightbox img{ max-width:100%; max-height:60vh; border-radius:14px; object-fit:contain; }
+  .lightbox .lb-caption{ color:#fff; font-size:12.5px; font-weight:700; margin-top:12px; text-align:center; }
+  .lightbox .lb-actions{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
+  .lightbox button{
+    font-family:inherit; font-size:12px; font-weight:700; border-radius:10px; padding:9px 14px; border:none; cursor:pointer;
+  }
+  .lb-star{ background:var(--violet-100); color:var(--plum-800); }
+  .lb-remove{ background:var(--rose-100); color:var(--rose-600); }
+  .lb-close{ background:rgba(255,255,255,0.14); color:#fff; }
+
+  /* ---------- Chart ---------- */
+  canvas#chart{ width:100%; height:150px; display:block; }
+
+  /* ---------- Bottom nav ---------- */
+  .bottomnav{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    max-width:480px; margin:0 auto;
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    display:flex; padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  }
+  .navbtn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+    background:none; border:none; padding:8px 2px; font-family:inherit;
+    color:var(--muted); font-size:9.5px; font-weight:700; cursor:pointer; border-radius:12px;
+  }
+  .navbtn svg{ width:20px; height:20px; }
+  .navbtn.active{ color:var(--rose-600); }
+  .navbtn.active .nav-underline{ opacity:1; }
+  .nav-underline{
+    height:3px; width:18px; border-radius:3px; background:var(--grad); margin-top:2px; opacity:0;
+  }
+  .navbtn:focus-visible{ outline:2px solid var(--violet-600); outline-offset:2px; }
+
+  p.note{ font-size:12px; color:var(--muted); line-height:1.55; margin:8px 0 0; }
+  .divider{
+    height:1px; background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+    margin:14px 0;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <p class="eyebrow">Plano · Musculação + Muay Thai</p>
+    <h1>Joana Dutra</h1>
+    <p class="sub">Déficit calórico ~15% · objetivo 53,0 kg</p>
+    <hr class="rule" />
+  </header>
+
+  <main>
+
+    <!-- ===================== RESUMO ===================== -->
+    <section id="tab-resumo" class="tab active">
+
+      <div class="scoreboard">
+        <div class="scoreboard-top">
+          <div>
+            <p class="scoreboard-tag">Pesagem atual</p>
+            <div class="scoreboard-weight"><span id="rs-current">61.6</span><span>kg</span></div>
+          </div>
+          <div class="scoreboard-target">
+            <div class="lbl">Objetivo</div>
+            <div class="val">53,0 kg</div>
+          </div>
+        </div>
+        <div class="gauge"><div class="gauge-fill" id="rs-gauge"></div></div>
+        <div class="gauge-caption">
+          <span id="rs-progress-txt">0% do caminho</span>
+          <span id="rs-remaining-txt">8,6 kg restantes</span>
+        </div>
+      </div>
+
+      <div class="card streakcard">
+        <div class="streak-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 17a2.5 2.5 0 0 0 2.5-2.5c0-1.28-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7.5 7.5 0 1 1-15 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <div class="num" id="streak-num">0</div>
+        </div>
+        <div class="streak-info">
+          <div class="headline" id="streak-headline">Sem sequência ainda</div>
+          <div class="sub" id="streak-sub">Registre o peso todo domingo pra construir sua sequência</div>
+          <div class="dotgrid" id="streak-dots"></div>
+        </div>
+      </div>
+
+      <div class="chiprow" style="margin-bottom:14px;">
+        <div class="chip"><span class="chip-val">2000</span><span class="chip-lbl">kcal manutenção</span></div>
+        <div class="chip rose"><span class="chip-val">1705</span><span class="chip-lbl">kcal na dieta</span></div>
+        <div class="chip"><span class="chip-val">~268 g</span><span class="chip-lbl">perda / semana</span></div>
+        <div class="chip rose"><span class="chip-val">28/02/27</span><span class="chip-lbl">chegada prevista</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Evolução</h2>
+        <canvas id="chart"></canvas>
+        <div class="chiprow" style="margin-top:8px;">
+          <div class="chip"><span class="chip-val" style="color:var(--violet-600);">┅┅</span><span class="chip-lbl">esperado</span></div>
+          <div class="chip rose"><span class="chip-val" style="color:var(--rose-600);">━━</span><span class="chip-lbl">real</span></div>
+        </div>
+      </div>
+
+      <details class="meal">
+        <summary><span class="meal-name">Tabela completa de calorias</span><span class="chevron">▾</span></summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Cenário</th><th class="num">Kcal</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Base — manutenção</td><td class="num">2000</td><td class="num">129g</td><td class="num">247g</td><td class="num">55g</td></tr>
+            <tr><td><b>Dieta montada</b></td><td class="num"><b>1705</b></td><td class="num"><b>134g</b></td><td class="num"><b>169g</b></td><td class="num"><b>52g</b></td></tr>
+            <tr><td>Referência déficit 15%</td><td class="num">1697</td><td class="num">129g</td><td class="num">171g</td><td class="num">55g</td></tr>
+            <tr><td>Referência déficit 20%</td><td class="num">1597</td><td class="num">129g</td><td class="num">146g</td><td class="num">55g</td></tr>
+          </table>
+          <p class="note">Proteína e gordura são âncoras fixas — todo o ajuste do déficit recai sobre o carboidrato.</p>
+        </div>
+      </details>
+
+      <p class="note">Perda esperada calculada sobre déficit real de ~295 kcal/dia (1705 kcal consumidos vs. 2000 kcal de manutenção). Ritmo não é linear nas primeiras semanas — água e glicogênio oscilam antes da gordura.</p>
+    </section>
+
+    <!-- ===================== DIETA ===================== -->
+    <section id="tab-dieta" class="tab">
+
+      <details class="meal" open>
+        <summary>
+          <span><span class="meal-name">Café da manhã</span><span class="meal-time">· 07:30</span></span>
+          <span class="meal-kcal">368 kcal <span class="chevron">▾</span></span>
+        </summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Alimento</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Tapioca de goma — 30 g</td><td class="num">1g</td><td class="num">24g</td><td class="num">0g</td></tr>
+            <tr><td>Aveia em flocos — 10 g</td><td class="num">1g</td><td class="num">6g</td><td class="num">1g</td></tr>
+            <tr><td>Ovo de galinha — 2 un. (100 g)</td><td class="num">13g</td><td class="num">1g</td><td class="num">10g</td></tr>
+            <tr><td>Fruta (mamão ou similar) — 100 g</td><td class="num">1g</td><td class="num">15g</td><td class="num">0g</td></tr>
+            <tr><td>Ricota ou requeijão light — 20 g</td><td class="num">2g</td><td class="num">1g</td><td class="num">2g</td></tr>
+            <tr class="totalrow"><td>Total café</td><td class="num">17g</td><td class="num">45g</td><td class="num">14g</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <details class="meal">
+        <summary>
+          <span><span class="meal-name">Almoço</span><span class="meal-time">· 12:00</span></span>
+          <span class="meal-kcal">425 kcal <span class="chevron">▾</span></span>
+        </summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Alimento</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Peito de frango grelhado — 130 g</td><td class="num">40g</td><td class="num">0g</td><td class="num">5g</td></tr>
+            <tr><td>Arroz branco — 90 g</td><td class="num">2g</td><td class="num">27g</td><td class="num">0g</td></tr>
+            <tr><td>Feijão — 80 g</td><td class="num">5g</td><td class="num">12g</td><td class="num">0g</td></tr>
+            <tr><td>Legumes / salada — à vontade</td><td class="num">1g</td><td class="num">4g</td><td class="num">1g</td></tr>
+            <tr class="totalrow"><td>Total almoço</td><td class="num">48g</td><td class="num">43g</td><td class="num">6g</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <details class="meal">
+        <summary>
+          <span><span class="meal-name">Lanche da tarde</span><span class="meal-time">· 17:00</span></span>
+          <span class="meal-kcal">290 kcal <span class="chevron">▾</span></span>
+        </summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Alimento</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Cuscuz — 115 g</td><td class="num">3g</td><td class="num">27g</td><td class="num">0g</td></tr>
+            <tr><td>Ovo de galinha — 2 un. (90 g)</td><td class="num">11g</td><td class="num">1g</td><td class="num">8g</td></tr>
+            <tr><td>Ricota ou requeijão light — 20 g</td><td class="num">3g</td><td class="num">2g</td><td class="num">3g</td></tr>
+            <tr class="totalrow"><td>Total lanche</td><td class="num">17g</td><td class="num">30g</td><td class="num">11g</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <details class="meal">
+        <summary>
+          <span><span class="meal-name">Jantar</span><span class="meal-time">· 21:00</span></span>
+          <span class="meal-kcal">467 kcal <span class="chevron">▾</span></span>
+        </summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Alimento</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Frango grelhado (ou carne moída magra / peixe branco) — 150 g</td><td class="num">46,5g</td><td class="num">0g</td><td class="num">5,4g</td></tr>
+            <tr><td>Arroz OU batata — escolher um só — 100 g</td><td class="num">3g</td><td class="num">28g</td><td class="num">0g</td></tr>
+            <tr><td>Azeite (tempero/finalização) — 10 g</td><td class="num">0g</td><td class="num">0g</td><td class="num">10g</td></tr>
+            <tr><td>Salada livre — à vontade</td><td class="num">0g</td><td class="num">0g</td><td class="num">0g</td></tr>
+            <tr class="totalrow"><td>Total jantar</td><td class="num">49g</td><td class="num">28g</td><td class="num">16g</td></tr>
+          </table>
+        </div>
+      </details>
+
+      <details class="meal">
+        <summary>
+          <span><span class="meal-name">Ceia</span><span class="meal-time">· 22:00 · fixa</span></span>
+          <span class="meal-kcal">155 kcal <span class="chevron">▾</span></span>
+        </summary>
+        <div class="meal-body">
+          <table class="mealtable">
+            <tr><th>Alimento</th><th class="num">Prot.</th><th class="num">Carb.</th><th class="num">Gord.</th></tr>
+            <tr><td>Pipoca — 60 g</td><td class="num">3g</td><td class="num">23g</td><td class="num">5g</td></tr>
+            <tr class="totalrow"><td>Total ceia</td><td class="num">3g</td><td class="num">23g</td><td class="num">5g</td></tr>
+          </table>
+          <p class="note">Não negociável — mantida porque ela gosta.</p>
+        </div>
+      </details>
+
+      <div class="card">
+        <h2>Total do dia</h2>
+        <div class="totalcompare">
+          <div class="box rose">
+            <div class="k">Soma das 5 refeições</div>
+            <div class="v">1705 kcal</div>
+            <div class="v" style="font-size:11px; font-weight:600;">134g P · 169g C · 52g G</div>
+          </div>
+          <div class="box">
+            <div class="k">Alvo déficit ~15%</div>
+            <div class="v">1697 kcal</div>
+            <div class="v" style="font-size:11px; font-weight:600;">129g P · 171g C · 55g G</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== FRUTAS ===================== -->
+    <section id="tab-frutas" class="tab">
+      <div class="card">
+        <h2>Frutas equivalentes</h2>
+        <p class="note" style="margin-top:0;">Referência: 100 g de mamão no café da manhã (~60 kcal, ~15 g de carboidrato). As quantidades abaixo entregam aproximadamente o mesmo carboidrato e caloria — pode substituir sem recalcular a dieta.</p>
+      </div>
+      <input type="text" class="search" id="fruit-search" placeholder="Buscar fruta…" />
+      <div class="card" style="padding:0; overflow:hidden;">
+        <div style="max-height:60vh; overflow-y:auto;">
+          <table class="fruittable" id="fruit-table">
+            <thead>
+              <tr><th>Fruta</th><th>Quantidade</th><th class="num">Kcal</th><th class="num">Carb.</th><th class="num">Prot.</th><th class="num">Gord.</th></tr>
+            </thead>
+            <tbody id="fruit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Porções comestíveis (sem casca/caroço). Variações de ±5-10 kcal entre frutas são irrelevantes — o que importa é não usar 100 g de qualquer fruta no piloto automático.</p>
+    </section>
+
+    <!-- ===================== FOTOS ===================== -->
+    <section id="tab-fotos" class="tab">
+      <button class="addphoto-btn" id="quickadd-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Tirar foto de hoje
+      </button>
+
+      <div class="card">
+        <h2>Antes &amp; agora</h2>
+        <div class="compare-row">
+          <div class="compare-cell">
+            <div class="compare-frame" id="cover-before"><span class="empty">Sem foto ainda</span></div>
+            <div class="compare-label">Antes</div>
+            <div class="compare-sub" id="cover-before-sub">—</div>
+          </div>
+          <div class="compare-cell">
+            <div class="compare-frame" id="cover-after"><span class="empty">Sem foto ainda</span></div>
+            <div class="compare-label">Agora</div>
+            <div class="compare-sub" id="cover-after-sub">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Histórico de fotos</h2>
+        <div class="gallerygrid" id="gallery-grid"></div>
+        <p class="note" id="gallery-empty-note" style="display:none;">Nenhuma foto registrada ainda — a primeira vira automaticamente a foto "antes".</p>
+      </div>
+    </section>
+
+    <!-- ===================== PESO ===================== -->
+    <section id="tab-peso" class="tab">
+      <div class="card">
+        <h2>Pesagem de domingo</h2>
+        <p class="note" style="margin-top:0;">Preencha o campo de peso a cada domingo. A diferença calcula sozinha.</p>
+        <div class="chiprow">
+          <div class="chip"><span class="chip-val" id="pk-perdido">0,0 kg</span><span class="chip-lbl">perdidos</span></div>
+          <div class="chip rose"><span class="chip-val" id="pk-restante">8,6 kg</span><span class="chip-lbl">restantes</span></div>
+          <div class="chip"><span class="chip-val" id="pk-pct">0%</span><span class="chip-lbl">concluído</span></div>
+        </div>
+      </div>
+
+      <div class="weeklist" id="week-list"></div>
+
+      <div class="chiprow" style="margin-top:14px;">
+        <button class="linklike" id="export-btn">Exportar backup</button>
+        <button class="linklike" id="import-btn">Importar backup</button>
+        <button class="linklike" id="reset-btn">Reiniciar registros de peso</button>
+      </div>
+      <input type="file" id="import-input" accept="application/json,.json" style="display:none" />
+      <p class="note">Os dados ficam salvos só neste navegador, neste celular — sem nuvem. Exporte um backup de vez em quando pra não perder o histórico se trocar de celular ou limpar o navegador.</p>
+    </section>
+
+  </main>
+
+  <nav class="bottomnav">
+    <button class="navbtn active" data-tab="resumo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+      Resumo
+      <span class="nav-underline"></span>
+    </button>
+    <button class="navbtn" data-tab="dieta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v8M6 3c-1.5 0-2 1-2 2v4c0 1.2.9 2 2 2M6 3c1.5 0 2 1 2 2v4c0 1.2-.9 2-2 2M6 11v10"/><path d="M18 3c-1.7 0-3 2-3 5s1.3 5 3 5v8"/></svg>
+      Dieta
+      <span class="nav-underline"></span>
+    </button>
+    <button class="navbtn" data-tab="frutas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8c-3.5 0-6 2.5-6 6.2 0 3.4 2.6 6.3 5 6.3.9 0 1.4-.4 2-.4s1.1.4 2 .4c2.2 0 5-2.5 5-6.1 0-1.7-.7-3-1.7-4"/><path d="M12 8c0-2 1-3.5 2.5-4.3"/><path d="M12 8c0-1.6-.7-2.7-1.8-3.3"/></svg>
+      Frutas
+      <span class="nav-underline"></span>
+    </button>
+    <button class="navbtn" data-tab="fotos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Fotos
+      <span class="nav-underline"></span>
+    </button>
+    <button class="navbtn" data-tab="peso">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><circle cx="12" cy="14" r="7"/><path d="M12 10v4l3 2"/></svg>
+      Peso
+      <span class="nav-underline"></span>
+    </button>
+  </nav>
+
+  <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" />
+
+  <div class="lightbox" id="lightbox">
+    <img id="lb-img" src="" alt="Foto da pesagem" />
+    <div class="lb-caption" id="lb-caption"></div>
+    <div class="lb-actions">
+      <button class="lb-star" id="lb-star-btn">Definir como capa</button>
+      <button class="lb-remove" id="lb-remove-btn">Remover foto</button>
+      <button class="lb-close" id="lb-close-btn">Fechar</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+
+  // ---------------- Data ----------------
+  var START_WEIGHT = 61.6;
+  var TARGET_WEIGHT = 53.0;
+  var STORAGE_KEY = 'joana-pesos-reais';
+  var FOTO_INDEX_KEY = 'joana-fotos-index';
+  var FOTO_CAPA_KEY = 'joana-foto-capa';
+
+  // week, ISO date, expected weight (kg) — matches the tracking spreadsheet
+  var SCHEDULE = [
+    [0,'2026-07-19',61.6],[1,'2026-07-26',61.3],[2,'2026-08-02',61.1],[3,'2026-08-09',60.8],
+    [4,'2026-08-16',60.5],[5,'2026-08-23',60.3],[6,'2026-08-30',60.0],[7,'2026-09-06',59.7],
+    [8,'2026-09-13',59.5],[9,'2026-09-20',59.2],[10,'2026-09-27',58.9],[11,'2026-10-04',58.7],
+    [12,'2026-10-11',58.4],[13,'2026-10-18',58.1],[14,'2026-10-25',57.8],[15,'2026-11-01',57.6],
+    [16,'2026-11-08',57.3],[17,'2026-11-15',57.0],[18,'2026-11-22',56.8],[19,'2026-11-29',56.5],
+    [20,'2026-12-06',56.2],[21,'2026-12-13',56.0],[22,'2026-12-20',55.7],[23,'2026-12-27',55.4],
+    [24,'2027-01-03',55.2],[25,'2027-01-10',54.9],[26,'2027-01-17',54.6],[27,'2027-01-24',54.4],
+    [28,'2027-01-31',54.1],[29,'2027-02-07',53.8],[30,'2027-02-14',53.6],[31,'2027-02-21',53.3],
+    [32,'2027-02-28',53.0],[33,'2027-03-07',52.8]
+  ];
+
+  var FRUITS = [
+    ['Mamão (referência da dieta)','100 g',60,15,0.5,0.2,true],
+    ['Banana','65 g (≈ meia unidade)',58,15,0.7,0.2,false],
+    ['Maçã','105 g (≈ 1 unidade pequena)',56,15,0.3,0.2,false],
+    ['Morango','195 g (≈ 12-13 unidades)',62,15,1.4,0.6,false],
+    ['Melancia','195 g (≈ 1 fatia média)',59,15,1.2,0.4,false],
+    ['Melão','190 g (≈ 1 fatia grande)',64,15,1.5,0.4,false],
+    ['Abacaxi','115 g (≈ 1 fatia)',58,15,0.6,0.1,false],
+    ['Laranja','125 g (≈ 1 unidade pequena)',59,15,1.1,0.1,false],
+    ['Uva','85 g (≈ 12-14 unidades)',57,15,0.6,0.2,false],
+    ['Manga','100 g (≈ meia unidade pequena)',60,15,0.8,0.4,false],
+    ['Kiwi','100 g (≈ 1 unidade grande)',61,15,1.1,0.5,false],
+    ['Pera','100 g (≈ 1 unidade pequena)',57,15,0.4,0.1,false]
+  ];
+
+  var pesos = {}; // { week: value }
+  var fotoIndex = []; // [week, week, ...] sorted ascending, weeks that have a photo
+  var fotoCapaWeek = null; // week chosen as "capa" (before photo); defaults to earliest indexed week
+  var photoCache = {}; // week -> object URL (in-memory cache after fetch)
+  var pendingPhotoWeek = null; // which week the shared file input is currently targeting
+  var lightboxWeek = null; // which week the lightbox is currently showing
+
+  // ---------------- IndexedDB (photo blobs — localStorage is too small for many photos) ----------------
+  var IDB_NAME = 'joana-app-db';
+  var IDB_STORE = 'fotos';
+  function openPhotoDB(){
+    return new Promise(function(resolve, reject){
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function(e){
+        var db = e.target.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+  }
+  function idbPut(week, blob){
+    return openPhotoDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(blob, week);
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+  function idbGetBlob(week){
+    return openPhotoDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(week);
+        req.onsuccess = function(){ resolve(req.result || null); };
+        req.onerror = function(){ reject(req.error); };
+      });
+    });
+  }
+  function idbDelete(week){
+    return openPhotoDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(week);
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+
+  // ---------------- Storage helpers (localStorage — works in any regular browser tab) ----------------
+  async function loadPesos(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){ pesos = JSON.parse(raw); return; }
+    }catch(e){ /* storage unavailable or empty */ }
+    pesos = { "0": START_WEIGHT };
+    savePesos();
+  }
+  function savePesos(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(pesos)); }
+    catch(e){ console.error('Falha ao salvar', e); }
+  }
+
+  // ---------------- Photo storage helpers ----------------
+  function loadFotoIndex(){
+    try{
+      var raw = localStorage.getItem(FOTO_INDEX_KEY);
+      fotoIndex = raw ? JSON.parse(raw) : [];
+    }catch(e){ fotoIndex = []; }
+  }
+  function saveFotoIndex(){
+    try{ localStorage.setItem(FOTO_INDEX_KEY, JSON.stringify(fotoIndex)); }
+    catch(e){ console.error('Falha ao salvar índice de fotos', e); }
+  }
+  function loadCapa(){
+    try{
+      var raw = localStorage.getItem(FOTO_CAPA_KEY);
+      fotoCapaWeek = (raw !== null && raw !== '') ? parseInt(raw,10) : null;
+    }catch(e){ fotoCapaWeek = null; }
+  }
+  function saveCapa(week){
+    fotoCapaWeek = (week === null ? null : week);
+    try{ localStorage.setItem(FOTO_CAPA_KEY, (week===null?'':String(week))); }
+    catch(e){ console.error('Falha ao salvar capa', e); }
+  }
+  async function getPhoto(week){
+    if(photoCache[week] !== undefined) return photoCache[week];
+    try{
+      var blob = await idbGetBlob(week);
+      var url = blob ? URL.createObjectURL(blob) : null;
+      photoCache[week] = url;
+      return url;
+    }catch(e){ photoCache[week] = null; return null; }
+  }
+  async function setPhoto(week, blob){
+    try{
+      await idbPut(week, blob);
+      photoCache[week] = URL.createObjectURL(blob);
+      if(fotoIndex.indexOf(week) === -1){
+        fotoIndex.push(week);
+        fotoIndex.sort(function(a,b){ return a-b; });
+        saveFotoIndex();
+      }
+      if(fotoCapaWeek === null) saveCapa(week);
+    }catch(e){ console.error('Falha ao salvar foto', e); alert('Não foi possível salvar a foto neste navegador.'); }
+  }
+  async function removePhotoWeek(week){
+    try{ await idbDelete(week); }catch(e){ /* ok if missing */ }
+    delete photoCache[week];
+    var idx = fotoIndex.indexOf(week);
+    if(idx !== -1){ fotoIndex.splice(idx,1); saveFotoIndex(); }
+    if(fotoCapaWeek === week){
+      var newCapa = fotoIndex.length ? Math.min.apply(null, fotoIndex) : null;
+      saveCapa(newCapa);
+    }
+  }
+
+  function compressImage(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(e){
+        var img = new Image();
+        img.onload = function(){
+          var maxW = 720;
+          var scale = Math.min(1, maxW / img.width);
+          var w = Math.max(1, Math.round(img.width * scale));
+          var h = Math.max(1, Math.round(img.height * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(function(blob){
+            if(blob) resolve(blob); else reject(new Error('Falha ao gerar imagem'));
+          }, 'image/jpeg', 0.72);
+        };
+        img.onerror = function(){ reject(new Error('Não foi possível ler a imagem')); };
+        img.src = e.target.result;
+      };
+      reader.onerror = function(){ reject(new Error('Não foi possível ler o arquivo')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function fmt1(n){ return n.toFixed(1).replace('.', ','); }
+  function fmtDate(iso){
+    var d = new Date(iso + 'T00:00:00');
+    var dd = String(d.getDate()).padStart(2,'0');
+    var mm = String(d.getMonth()+1).padStart(2,'0');
+    return dd + '/' + mm + '/' + d.getFullYear();
+  }
+
+  function latestActual(){
+    var weeks = Object.keys(pesos).map(Number).sort(function(a,b){return a-b;});
+    if(weeks.length === 0) return START_WEIGHT;
+    var lastWeek = weeks[weeks.length-1];
+    return pesos[lastWeek];
+  }
+
+  function currentDueWeek(){
+    var today = new Date();
+    var due = 0;
+    SCHEDULE.forEach(function(row){
+      var d = new Date(row[1] + 'T00:00:00');
+      if(d <= today) due = row[0];
+    });
+    return due;
+  }
+
+  function computeStreaks(){
+    var due = currentDueWeek();
+    var best = 0, running = 0;
+    for(var w=0; w<=due; w++){
+      if(pesos[w] !== undefined){ running++; if(running>best) best = running; }
+      else{ running = 0; }
+    }
+    var current = 0;
+    for(var w2=due; w2>=0; w2--){
+      if(pesos[w2] !== undefined) current++; else break;
+    }
+    return { current:current, best:best, due:due };
+  }
+
+  function renderStreak(){
+    var s = computeStreaks();
+    document.getElementById('streak-num').textContent = s.current;
+    var headline, sub;
+    if(s.current === 0){
+      headline = 'Sem sequência ainda';
+      sub = 'Registre o peso todo domingo pra construir sua sequência';
+    } else {
+      headline = s.current + (s.current === 1 ? ' semana seguida' : ' semanas seguidas');
+      sub = s.best > s.current ? ('Recorde: ' + s.best + ' semanas') : 'Melhor sequência até agora';
+    }
+    document.getElementById('streak-headline').textContent = headline;
+    document.getElementById('streak-sub').textContent = sub;
+
+    var dotsEl = document.getElementById('streak-dots');
+    dotsEl.innerHTML = '';
+    SCHEDULE.forEach(function(row){
+      var week = row[0];
+      var dot = document.createElement('div');
+      if(week > s.due) dot.className = 'dot future';
+      else if(pesos[week] !== undefined) dot.className = 'dot filled';
+      else dot.className = 'dot missed';
+      dotsEl.appendChild(dot);
+    });
+  }
+
+  // ---------------- Resumo tab ----------------
+  function renderResumo(){
+    var current = latestActual();
+    var totalToLose = START_WEIGHT - TARGET_WEIGHT;
+    var lost = START_WEIGHT - current;
+    var pct = Math.max(0, Math.min(100, (lost/totalToLose)*100));
+    document.getElementById('rs-current').textContent = fmt1(current);
+    document.getElementById('rs-gauge').style.width = pct.toFixed(0) + '%';
+    document.getElementById('rs-progress-txt').textContent = pct.toFixed(0) + '% do caminho';
+    document.getElementById('rs-remaining-txt').textContent = fmt1(Math.max(0,current-TARGET_WEIGHT)) + ' kg restantes';
+    renderStreak();
+  }
+
+  // ---------------- Fruit tab ----------------
+  function renderFruits(filter){
+    var tbody = document.getElementById('fruit-tbody');
+    tbody.innerHTML = '';
+    var f = (filter||'').toLowerCase();
+    FRUITS.forEach(function(row){
+      if(f && row[0].toLowerCase().indexOf(f) === -1) return;
+      var tr = document.createElement('tr');
+      if(row[6]) tr.className = 'ref';
+      tr.innerHTML = '<td>'+row[0]+'</td><td>'+row[1]+'</td><td class="num">'+row[2]+'</td><td class="num">'+row[3]+'g</td><td class="num">'+row[4].toString().replace('.',',')+'g</td><td class="num">'+row[5].toString().replace('.',',')+'g</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ---------------- Peso tab ----------------
+  function statusFor(week, expected){
+    var val = pesos[week];
+    if(val === undefined || val === null || val === '') return {cls:'badge-pending', txt:'Pendente'};
+    var diff = val - expected;
+    if(diff > 0.3) return {cls:'badge-warn', txt:'+'+fmt1(diff)+' kg'};
+    if(diff < -0.3) return {cls:'badge-fast', txt:fmt1(diff)+' kg'};
+    return {cls:'badge-ok', txt:(diff>=0?'+':'')+fmt1(diff)+' kg'};
+  }
+
+  function todayISO(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function renderWeekList(){
+    var list = document.getElementById('week-list');
+    list.innerHTML = '';
+    var today = todayISO();
+    SCHEDULE.forEach(function(row){
+      var week = row[0], date = row[1], expected = row[2];
+      var card = document.createElement('div');
+      card.className = 'weekcard';
+      if(date === today) card.classList.add('is-today');
+
+      var meta = document.createElement('div');
+      meta.className = 'wk-meta';
+      meta.innerHTML = '<div class="wk-num">S'+week+'</div><div class="wk-date">'+fmtDate(date)+'</div><div class="wk-expected">'+fmt1(expected)+' kg</div>';
+
+      var inputWrap = document.createElement('div');
+      inputWrap.className = 'wk-input';
+      var input = document.createElement('input');
+      input.type = 'number';
+      input.step = '0.1';
+      input.placeholder = '—';
+      input.inputMode = 'decimal';
+      var existing = pesos[week];
+      if(existing !== undefined) input.value = existing;
+      inputWrap.appendChild(input);
+
+      var photoBtn = document.createElement('button');
+      photoBtn.className = 'wk-photo-btn';
+      photoBtn.setAttribute('aria-label', 'Anexar foto da pesagem');
+      photoBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+      photoBtn.addEventListener('click', function(){
+        if(fotoIndex.indexOf(week) !== -1){ openLightbox(week); }
+        else{ pendingPhotoWeek = week; document.getElementById('photo-input').click(); }
+      });
+      if(fotoIndex.indexOf(week) !== -1){
+        photoBtn.classList.add('has-photo');
+        getPhoto(week).then(function(dataURL){
+          if(dataURL){ photoBtn.innerHTML = '<img src="'+dataURL+'" alt="Foto semana '+week+'" />'; }
+        });
+      }
+
+      var badge = document.createElement('div');
+      var st = statusFor(week, expected);
+      badge.className = 'wk-badge ' + st.cls;
+      badge.textContent = st.txt;
+
+      card.appendChild(meta);
+      card.appendChild(inputWrap);
+      card.appendChild(photoBtn);
+      card.appendChild(badge);
+      list.appendChild(card);
+
+      input.addEventListener('change', function(){
+        var v = parseFloat(input.value.replace(',','.'));
+        if(isNaN(v) || input.value === ''){ delete pesos[week]; }
+        else{ pesos[week] = v; }
+        savePesos();
+        var newSt = statusFor(week, expected);
+        badge.className = 'wk-badge ' + newSt.cls;
+        badge.textContent = newSt.txt;
+        renderResumo();
+        renderPesoSummary();
+        drawChart();
+      });
+    });
+  }
+
+  function renderPesoSummary(){
+    var current = latestActual();
+    var totalToLose = START_WEIGHT - TARGET_WEIGHT;
+    var lost = START_WEIGHT - current;
+    var pct = Math.max(0, Math.min(100, (lost/totalToLose)*100));
+    document.getElementById('pk-perdido').textContent = fmt1(Math.max(0,lost)) + ' kg';
+    document.getElementById('pk-restante').textContent = fmt1(Math.max(0,current-TARGET_WEIGHT)) + ' kg';
+    document.getElementById('pk-pct').textContent = pct.toFixed(0) + '%';
+  }
+
+  // ---------------- Fotos tab ----------------
+  function scheduleRowFor(week){
+    for(var i=0;i<SCHEDULE.length;i++){ if(SCHEDULE[i][0]===week) return SCHEDULE[i]; }
+    return null;
+  }
+
+  async function renderFotosTab(){
+    var beforeWeek = fotoCapaWeek !== null ? fotoCapaWeek : (fotoIndex.length ? Math.min.apply(null, fotoIndex) : null);
+    var afterWeek = fotoIndex.length ? Math.max.apply(null, fotoIndex) : null;
+
+    var beforeFrame = document.getElementById('cover-before');
+    var afterFrame = document.getElementById('cover-after');
+    var beforeSub = document.getElementById('cover-before-sub');
+    var afterSub = document.getElementById('cover-after-sub');
+
+    if(beforeWeek !== null){
+      var beforeData = await getPhoto(beforeWeek);
+      beforeFrame.innerHTML = beforeData ? '<img src="'+beforeData+'" alt="Foto antes" />' : '<span class="empty">Sem foto ainda</span>';
+      var beforeRow = scheduleRowFor(beforeWeek);
+      beforeSub.textContent = 'Semana ' + beforeWeek + ' · ' + fmtDate(beforeRow[1]);
+    } else {
+      beforeFrame.innerHTML = '<span class="empty">Sem foto ainda</span>';
+      beforeSub.textContent = '—';
+    }
+
+    if(afterWeek !== null && afterWeek !== beforeWeek){
+      var afterData = await getPhoto(afterWeek);
+      afterFrame.innerHTML = afterData ? '<img src="'+afterData+'" alt="Foto agora" />' : '<span class="empty">Sem foto ainda</span>';
+      var afterRow = scheduleRowFor(afterWeek);
+      afterSub.textContent = 'Semana ' + afterWeek + ' · ' + fmtDate(afterRow[1]);
+    } else {
+      afterFrame.innerHTML = '<span class="empty">Tire a próxima foto pra comparar</span>';
+      afterSub.textContent = '—';
+    }
+
+    var grid = document.getElementById('gallery-grid');
+    var emptyNote = document.getElementById('gallery-empty-note');
+    grid.innerHTML = '';
+    if(fotoIndex.length === 0){
+      emptyNote.style.display = 'block';
+      return;
+    }
+    emptyNote.style.display = 'none';
+    var weeksDesc = fotoIndex.slice().sort(function(a,b){ return b-a; });
+    for(var i=0;i<weeksDesc.length;i++){
+      var week = weeksDesc[i];
+      var data = await getPhoto(week);
+      var row = scheduleRowFor(week);
+      var item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.innerHTML = (data ? '<img src="'+data+'" alt="Foto semana '+week+'" />' : '') +
+        '<span class="tag">S'+week+' · '+fmtDate(row[1])+'</span>' +
+        (week === fotoCapaWeek ? '<span class="cover-star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z"/></svg></span>' : '');
+      item.addEventListener('click', function(w){ return function(){ openLightbox(w); }; }(week));
+      grid.appendChild(item);
+    }
+  }
+
+  // ---------------- Lightbox ----------------
+  async function openLightbox(week){
+    lightboxWeek = week;
+    var data = await getPhoto(week);
+    var row = scheduleRowFor(week);
+    document.getElementById('lb-img').src = data || '';
+    var pesoTxt = pesos[week] !== undefined ? (' · ' + fmt1(pesos[week]) + ' kg') : '';
+    document.getElementById('lb-caption').textContent = 'Semana ' + week + ' · ' + fmtDate(row[1]) + pesoTxt;
+    document.getElementById('lb-star-btn').style.display = (week === fotoCapaWeek) ? 'none' : 'inline-block';
+    document.getElementById('lightbox').classList.add('show');
+  }
+  function closeLightbox(){
+    document.getElementById('lightbox').classList.remove('show');
+    lightboxWeek = null;
+  }
+
+  document.getElementById('lb-close-btn').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox').addEventListener('click', function(e){
+    if(e.target.id === 'lightbox') closeLightbox();
+  });
+  document.getElementById('lb-star-btn').addEventListener('click', async function(){
+    if(lightboxWeek === null) return;
+    await saveCapa(lightboxWeek);
+    closeLightbox();
+    renderFotosTab();
+  });
+  document.getElementById('lb-remove-btn').addEventListener('click', async function(){
+    if(lightboxWeek === null) return;
+    if(!confirm('Remover esta foto?')) return;
+    await removePhotoWeek(lightboxWeek);
+    closeLightbox();
+    renderFotosTab();
+    renderWeekList();
+  });
+
+  document.getElementById('quickadd-btn').addEventListener('click', function(){
+    pendingPhotoWeek = currentDueWeek();
+    document.getElementById('photo-input').click();
+  });
+
+  document.getElementById('photo-input').addEventListener('change', async function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file || pendingPhotoWeek === null) return;
+    var week = pendingPhotoWeek;
+    pendingPhotoWeek = null;
+    try{
+      var blob = await compressImage(file);
+      await setPhoto(week, blob);
+      renderWeekList();
+      renderFotosTab();
+    }catch(err){
+      console.error(err);
+      alert('Não foi possível processar essa foto. Tente outra.');
+    }
+  });
+
+  // ---------------- Chart ----------------
+  function drawChart(){
+    var canvas = document.getElementById('chart');
+    var ctx = canvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = 150 * dpr;
+    ctx.scale(dpr, dpr);
+    var w = rect.width, h = 150;
+    ctx.clearRect(0,0,w,h);
+
+    var minW = TARGET_WEIGHT - 1, maxW = START_WEIGHT + 0.5;
+    var padL = 30, padR = 8, padT = 10, padB = 16;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+
+    function x(week){ return padL + (week/(SCHEDULE.length-1)) * plotW; }
+    function y(weight){ return padT + (1 - (weight-minW)/(maxW-minW)) * plotH; }
+
+    // target dashed line
+    ctx.strokeStyle = '#1F9D6F';
+    ctx.setLineDash([3,3]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(padL, y(TARGET_WEIGHT));
+    ctx.lineTo(w-padR, y(TARGET_WEIGHT));
+    ctx.stroke();
+
+    // expected dashed line (purple)
+    ctx.strokeStyle = '#8F45EA';
+    ctx.setLineDash([4,3]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    SCHEDULE.forEach(function(row, i){
+      var px = x(row[0]), py = y(row[2]);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+
+    // actual solid line (rose) — only connect filled points
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#E31C5F';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    var started = false;
+    SCHEDULE.forEach(function(row){
+      var week = row[0];
+      if(pesos[week] === undefined) return;
+      var px = x(week), py = y(pesos[week]);
+      if(!started){ ctx.moveTo(px,py); started = true; } else { ctx.lineTo(px,py); }
+    });
+    if(started) ctx.stroke();
+
+    // dots on actual points
+    ctx.fillStyle = '#E31C5F';
+    SCHEDULE.forEach(function(row){
+      var week = row[0];
+      if(pesos[week] === undefined) return;
+      var px = x(week), py = y(pesos[week]);
+      ctx.beginPath(); ctx.arc(px,py,3.2,0,7); ctx.fill();
+    });
+
+    // y-axis labels
+    ctx.fillStyle = '#7C6E8C';
+    ctx.font = '9px Manrope, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(maxW.toFixed(0), padL-5, y(maxW)+3);
+    ctx.fillText(minW.toFixed(0), padL-5, y(minW));
+    ctx.fillText(TARGET_WEIGHT.toFixed(0), padL-5, y(TARGET_WEIGHT)+3);
+  }
+
+  // ---------------- Nav ----------------
+  document.querySelectorAll('.navbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.navbtn').forEach(function(b){ b.classList.remove('active'); });
+      document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+      if(btn.dataset.tab === 'resumo') drawChart();
+      if(btn.dataset.tab === 'fotos') renderFotosTab();
+    });
+  });
+
+  document.getElementById('fruit-search').addEventListener('input', function(e){
+    renderFruits(e.target.value);
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', function(){
+    if(confirm('Isso apaga todas as pesagens registradas, exceto a de hoje. Confirmar?')){
+      pesos = { "0": START_WEIGHT };
+      savePesos();
+      renderWeekList();
+      renderResumo();
+      renderPesoSummary();
+      drawChart();
+    }
+  });
+
+  function blobToBase64(blob){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+  function base64ToBlob(dataURL){
+    return fetch(dataURL).then(function(res){ return res.blob(); });
+  }
+
+  document.getElementById('export-btn').addEventListener('click', async function(){
+    var fotos = {};
+    for(var i=0;i<fotoIndex.length;i++){
+      var week = fotoIndex[i];
+      var blob = await idbGetBlob(week);
+      if(blob) fotos[week] = await blobToBase64(blob);
+    }
+    var backup = { pesos: pesos, fotoIndex: fotoIndex, fotoCapaWeek: fotoCapaWeek, fotos: fotos, exportedAt: new Date().toISOString() };
+    var json = JSON.stringify(backup);
+    var blobFile = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blobFile);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'joana-backup-' + todayISO() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+
+  document.getElementById('import-btn').addEventListener('click', function(){
+    document.getElementById('import-input').click();
+  });
+
+  document.getElementById('import-input').addEventListener('change', async function(e){
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    if(!confirm('Importar backup? Isso substitui os dados atuais deste navegador.')) return;
+    try{
+      var text = await file.text();
+      var backup = JSON.parse(text);
+      pesos = backup.pesos || {};
+      savePesos();
+      fotoIndex = backup.fotoIndex || [];
+      saveFotoIndex();
+      fotoCapaWeek = (backup.fotoCapaWeek !== undefined) ? backup.fotoCapaWeek : null;
+      saveCapa(fotoCapaWeek);
+      photoCache = {};
+      var fotos = backup.fotos || {};
+      for(var week in fotos){
+        var blob = await base64ToBlob(fotos[week]);
+        await idbPut(parseInt(week,10), blob);
+      }
+      renderResumo();
+      renderWeekList();
+      renderPesoSummary();
+      drawChart();
+      alert('Backup importado com sucesso.');
+    }catch(err){
+      console.error(err);
+      alert('Não foi possível ler esse arquivo de backup.');
+    }
+  });
+
+  // ---------------- Init ----------------
+  async function init(){
+    await loadPesos();
+    loadFotoIndex();
+    loadCapa();
+    renderResumo();
+    renderFruits('');
+    renderWeekList();
+    renderPesoSummary();
+    drawChart();
+  }
+  window.addEventListener('resize', function(){
+    if(document.getElementById('tab-resumo').classList.contains('active')) drawChart();
+  });
+  init();
+})();
+</script>
+</body>
+</html>
